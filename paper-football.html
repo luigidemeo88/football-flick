@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paper Football • Field Goal Challenge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Passion+One:wght@400;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --field-green: #2d5016;
+            --field-light: #3a6b1f;
+            --field-dark: #1f3a0f;
+            --white: #ffffff;
+            --yellow: #ffd700;
+            --red: #ff4444;
+            --blue: #4169e1;
+            --orange: #ff8c00;
+            --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+            color: var(--white);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100vw;
+            max-width: 800px;
+            height: 100vh;
+            max-height: 1200px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            padding: 20px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.5);
+            border-bottom: 4px solid var(--yellow);
+        }
+
+        .title {
+            font-family: 'Passion One', cursive;
+            font-size: 2.5rem;
+            color: var(--yellow);
+            text-shadow: 4px 4px 0 var(--red), 8px 8px 0 var(--blue);
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            font-size: 0.7rem;
+        }
+
+        .score-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .score-label {
+            color: var(--yellow);
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            color: var(--white);
+        }
+
+        .field-container {
+            flex: 1;
+            position: relative;
+            background: var(--field-green);
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 49px,
+                    var(--field-light) 49px,
+                    var(--field-light) 51px
+                );
+            border: 8px solid #8b4513;
+            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .field {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        /* Goal posts */
+        .goalpost-container {
+            position: absolute;
+            top: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 150px;
+            z-index: 10;
+        }
+
+        .goalpost {
+            position: absolute;
+            background: var(--yellow);
+            box-shadow: 0 4px 8px var(--shadow);
+        }
+
+        .post-left, .post-right {
+            width: 8px;
+            height: 120px;
+            bottom: 0;
+        }
+
+        .post-left {
+            left: 20px;
+        }
+
+        .post-right {
+            right: 20px;
+        }
+
+        .crossbar {
+            width: 164px;
+            height: 8px;
+            bottom: 100px;
+            left: 18px;
+        }
+
+        .upright-left, .upright-right {
+            width: 6px;
+            height: 50px;
+            bottom: 108px;
+        }
+
+        .upright-left {
+            left: 22px;
+            background: var(--orange);
+        }
+
+        .upright-right {
+            right: 22px;
+            background: var(--orange);
+        }
+
+        /* Goal zone indicator */
+        .goal-zone {
+            position: absolute;
+            top: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 140px;
+            border: 3px dashed rgba(255, 215, 0, 0.3);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .goal-zone.highlight {
+            border-color: var(--yellow);
+            background: rgba(255, 215, 0, 0.1);
+            animation: glow 0.5s;
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.8); }
+        }
+
+        /* Yard lines */
+        .yard-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: white;
+            opacity: 0.2;
+            left: 0;
+        }
+
+        .yard-number {
+            position: absolute;
+            font-size: 1.2rem;
+            color: white;
+            opacity: 0.3;
+            font-family: 'Passion One', cursive;
+            font-weight: 900;
+            right: 10px;
+        }
+
+        /* Kicking line */
+        .kick-line {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background: var(--white);
+            bottom: 15%;
+            left: 0;
+            box-shadow: 0 0 10px var(--white);
+        }
+
+        .kick-zone {
+            position: absolute;
+            bottom: 5%;
+            left: 0;
+            width: 100%;
+            height: 10%;
+            background: repeating-linear-gradient(
+                90deg,
+                rgba(65, 105, 225, 0.2),
+                rgba(65, 105, 225, 0.2) 10px,
+                rgba(65, 105, 225, 0.1) 10px,
+                rgba(65, 105, 225, 0.1) 20px
+            );
+            border-top: 3px solid var(--blue);
+        }
+
+        /* Paper football (triangle) */
+        .football {
+            position: absolute;
+            width: 50px;
+            height: 60px;
+            cursor: grab;
+            transition: transform 0.1s;
+            transform-origin: center;
+            z-index: 20;
+            filter: drop-shadow(0 4px 8px var(--shadow));
+        }
+
+        .football:active {
+            cursor: grabbing;
+        }
+
+        .football.moving {
+            pointer-events: none;
+        }
+
+        .football.kicked {
+            animation: spin 0.5s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Football SVG shape */
+        .football-shape {
+            width: 100%;
+            height: 100%;
+        }
+
+        .football-body {
+            fill: #8b4513;
+            stroke: #5d2e0f;
+            stroke-width: 2;
+        }
+
+        .football-stripe {
+            fill: none;
+            stroke: #f5e6d3;
+            stroke-width: 1.5;
+        }
+
+        .lace {
+            fill: none;
+            stroke: #f5e6d3;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+        }
+
+        /* NY Jets Logo */
+        .jets-logo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 120px;
+            opacity: 0.4;
+            z-index: 5;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        .logo-circle {
+            fill: #125740;
+            stroke: white;
+            stroke-width: 3;
+        }
+
+        .logo-text {
+            fill: white;
+            font-family: 'Passion One', cursive;
+            font-weight: 900;
+            font-size: 28px;
+        }
+
+        .logo-jet {
+            fill: white;
+        }
+
+        /* Defensive Players */
+        .defender {
+            position: absolute;
+            width: 40px;
+            height: 55px;
+            z-index: 8;
+            animation: playerSway 2s ease-in-out infinite;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.4));
+        }
+
+        .defender:nth-child(odd) {
+            animation-delay: 0.5s;
+        }
+
+        @keyframes playerSway {
+            0%, 100% { transform: translateX(0) rotate(-2deg); }
+            50% { transform: translateX(3px) rotate(2deg); }
+        }
+
+        .defender.left {
+            left: 20%;
+            top: 25%;
+        }
+
+        .defender.center {
+            left: 50%;
+            transform: translateX(-50%);
+            top: 22%;
+        }
+
+        .defender.right {
+            right: 20%;
+            top: 25%;
+        }
+
+        .player-body {
+            fill: #125740;
+            stroke: white;
+            stroke-width: 1;
+        }
+
+        .player-helmet {
+            fill: #125740;
+            stroke: white;
+            stroke-width: 1.5;
+        }
+
+        .player-facemask {
+            fill: none;
+            stroke: white;
+            stroke-width: 1;
+        }
+
+        .player-number {
+            fill: white;
+            font-family: 'Passion One', cursive;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .player-arms {
+            fill: #125740;
+            stroke: white;
+            stroke-width: 1;
+        }
+
+        /* Flick indicator */
+        .flick-line {
+            position: absolute;
+            width: 4px;
+            background: linear-gradient(to top, var(--yellow), transparent);
+            transform-origin: bottom;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            box-shadow: 0 0 10px var(--yellow);
+            z-index: 15;
+        }
+
+        .flick-line.visible {
+            opacity: 0.8;
+        }
+
+        /* Power and angle meters */
+        .meters {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 3px solid var(--yellow);
+            border-radius: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 25;
+        }
+
+        .meters.visible {
+            opacity: 1;
+        }
+
+        .meter {
+            margin-bottom: 12px;
+        }
+
+        .meter:last-child {
+            margin-bottom: 0;
+        }
+
+        .meter-label {
+            font-size: 0.6rem;
+            margin-bottom: 8px;
+            color: var(--yellow);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .meter-bar {
+            height: 20px;
+            background: #333;
+            border: 2px solid var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .meter-fill {
+            height: 100%;
+            transition: width 0.1s;
+        }
+
+        .power-fill {
+            background: linear-gradient(90deg, var(--yellow), var(--red));
+        }
+
+        .angle-fill {
+            background: linear-gradient(90deg, var(--blue), var(--yellow), var(--blue));
+        }
+
+        /* Distance marker */
+        .distance-marker {
+            position: absolute;
+            font-size: 0.8rem;
+            color: var(--yellow);
+            font-family: 'Passion One', cursive;
+            pointer-events: none;
+            z-index: 15;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Controls */
+        .controls {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-top: 4px solid var(--yellow);
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem;
+            padding: 15px 25px;
+            background: var(--blue);
+            color: var(--white);
+            border: 4px solid var(--white);
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 6px 0 #2a4d99;
+            transition: all 0.1s;
+        }
+
+        .btn:hover {
+            background: #5a8fff;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #2a4d99;
+        }
+
+        .btn.danger {
+            background: var(--red);
+            box-shadow: 0 6px 0 #cc0000;
+        }
+
+        .btn.danger:active {
+            box-shadow: 0 2px 0 #cc0000;
+        }
+
+        /* Instructions modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            border: 6px solid var(--yellow);
+            padding: 30px;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.5);
+        }
+
+        .modal-title {
+            font-family: 'Passion One', cursive;
+            font-size: 2rem;
+            color: var(--yellow);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-text {
+            font-size: 0.6rem;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .modal-list {
+            list-style: none;
+            margin: 15px 0;
+        }
+
+        .modal-list li {
+            font-size: 0.6rem;
+            line-height: 1.8;
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .modal-list li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: var(--yellow);
+        }
+
+        /* Game over screen */
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            border: 6px solid var(--yellow);
+            padding: 40px;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 100;
+        }
+
+        .game-over.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .game-over-title {
+            font-family: 'Passion One', cursive;
+            font-size: 3rem;
+            color: var(--yellow);
+            margin-bottom: 20px;
+            animation: flash 1s infinite;
+        }
+
+        @keyframes flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .game-over-score {
+            font-size: 0.8rem;
+            margin: 20px 0;
+            line-height: 2;
+        }
+
+        /* Celebrations */
+        .celebration {
+            position: absolute;
+            font-size: 3rem;
+            animation: celebrate 1.5s ease-out forwards;
+            pointer-events: none;
+            z-index: 50;
+            font-family: 'Passion One', cursive;
+        }
+
+        @keyframes celebrate {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-150px) scale(2);
+                opacity: 0;
+            }
+        }
+
+        .streak-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Passion One', cursive;
+            font-size: 4rem;
+            color: var(--orange);
+            text-shadow: 0 0 20px var(--orange);
+            animation: streakPulse 1s ease-out forwards;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        @keyframes streakPulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 1.8rem;
+            }
+
+            .score-board {
+                font-size: 0.6rem;
+            }
+
+            .btn {
+                font-size: 0.6rem;
+                padding: 12px 20px;
+            }
+
+            .modal-content {
+                padding: 20px;
+            }
+
+            .meters {
+                width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <div class="title">FIELD GOAL CHALLENGE</div>
+            <div class="score-board">
+                <div class="score-item">
+                    <div class="score-label">SCORE</div>
+                    <div class="score-value" id="score">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">KICKS</div>
+                    <div class="score-value" id="kicks">10</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">STREAK</div>
+                    <div class="score-value" id="streak">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">BEST</div>
+                    <div class="score-value" id="highScore">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="field-container">
+            <div class="field" id="field">
+                <!-- NY Jets Logo at midfield -->
+                <svg class="jets-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle class="logo-circle" cx="50" cy="50" r="45"/>
+                    <text class="logo-text" x="50" y="45" text-anchor="middle">NY</text>
+                    <text class="logo-text" x="50" y="70" text-anchor="middle" style="font-size: 22px;">JETS</text>
+                    <!-- Stylized jet plane -->
+                    <path class="logo-jet" d="M 30 35 L 45 30 L 50 28 L 55 30 L 70 35 L 55 32 L 50 30 L 45 32 Z" opacity="0.3"/>
+                </svg>
+
+                <!-- Defensive Players -->
+                <svg class="defender left" viewBox="0 0 40 55" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Helmet -->
+                    <ellipse class="player-helmet" cx="20" cy="12" rx="12" ry="11"/>
+                    <path class="player-facemask" d="M 12 12 L 28 12 M 15 15 L 25 15"/>
+                    
+                    <!-- Body/Jersey -->
+                    <rect class="player-body" x="10" y="20" width="20" height="22" rx="3"/>
+                    <text class="player-number" x="20" y="35" text-anchor="middle">52</text>
+                    
+                    <!-- Arms -->
+                    <rect class="player-arms" x="5" y="24" width="6" height="14" rx="3"/>
+                    <rect class="player-arms" x="29" y="24" width="6" height="14" rx="3"/>
+                    
+                    <!-- Legs -->
+                    <rect class="player-body" x="13" y="42" width="6" height="12" rx="2"/>
+                    <rect class="player-body" x="21" y="42" width="6" height="12" rx="2"/>
+                </svg>
+
+                <svg class="defender center" viewBox="0 0 40 55" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Helmet -->
+                    <ellipse class="player-helmet" cx="20" cy="12" rx="12" ry="11"/>
+                    <path class="player-facemask" d="M 12 12 L 28 12 M 15 15 L 25 15"/>
+                    
+                    <!-- Body/Jersey -->
+                    <rect class="player-body" x="10" y="20" width="20" height="22" rx="3"/>
+                    <text class="player-number" x="20" y="35" text-anchor="middle">99</text>
+                    
+                    <!-- Arms -->
+                    <rect class="player-arms" x="5" y="24" width="6" height="14" rx="3"/>
+                    <rect class="player-arms" x="29" y="24" width="6" height="14" rx="3"/>
+                    
+                    <!-- Legs -->
+                    <rect class="player-body" x="13" y="42" width="6" height="12" rx="2"/>
+                    <rect class="player-body" x="21" y="42" width="6" height="12" rx="2"/>
+                </svg>
+
+                <svg class="defender right" viewBox="0 0 40 55" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Helmet -->
+                    <ellipse class="player-helmet" cx="20" cy="12" rx="12" ry="11"/>
+                    <path class="player-facemask" d="M 12 12 L 28 12 M 15 15 L 25 15"/>
+                    
+                    <!-- Body/Jersey -->
+                    <rect class="player-body" x="10" y="20" width="20" height="22" rx="3"/>
+                    <text class="player-number" x="20" y="35" text-anchor="middle">24</text>
+                    
+                    <!-- Arms -->
+                    <rect class="player-arms" x="5" y="24" width="6" height="14" rx="3"/>
+                    <rect class="player-arms" x="29" y="24" width="6" height="14" rx="3"/>
+                    
+                    <!-- Legs -->
+                    <rect class="player-body" x="13" y="42" width="6" height="12" rx="2"/>
+                    <rect class="player-body" x="21" y="42" width="6" height="12" rx="2"/>
+                </svg>
+
+                <!-- Goal posts -->
+                <div class="goalpost-container">
+                    <div class="goalpost post-left"></div>
+                    <div class="goalpost post-right"></div>
+                    <div class="goalpost crossbar"></div>
+                    <div class="goalpost upright-left"></div>
+                    <div class="goalpost upright-right"></div>
+                </div>
+                <div class="goal-zone" id="goalZone"></div>
+                
+                <!-- Kick zone -->
+                <div class="kick-line"></div>
+                <div class="kick-zone"></div>
+                
+                <div class="football" id="football">
+                    <svg class="football-shape" viewBox="0 0 50 60" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Football body (ellipse/oval shape) -->
+                        <ellipse class="football-body" cx="25" cy="30" rx="22" ry="28"/>
+                        
+                        <!-- White stripes -->
+                        <path class="football-stripe" d="M 15 30 Q 25 28, 35 30"/>
+                        <path class="football-stripe" d="M 15 30 Q 25 32, 35 30"/>
+                        
+                        <!-- Laces -->
+                        <line class="lace" x1="20" y1="27" x2="20" y2="23"/>
+                        <line class="lace" x1="23" y1="26" x2="23" y2="22"/>
+                        <line class="lace" x1="27" y1="26" x2="27" y2="22"/>
+                        <line class="lace" x1="30" y1="27" x2="30" y2="23"/>
+                        
+                        <!-- Center seam -->
+                        <line class="football-stripe" x1="25" y1="20" x2="25" y2="40"/>
+                    </svg>
+                </div>
+                <div class="flick-line" id="flickLine"></div>
+            </div>
+        </div>
+
+        <div class="meters" id="meters">
+            <div class="meter">
+                <div class="meter-label">
+                    <span>POWER</span>
+                    <span id="powerValue">0%</span>
+                </div>
+                <div class="meter-bar">
+                    <div class="meter-fill power-fill" id="powerFill"></div>
+                </div>
+            </div>
+            <div class="meter">
+                <div class="meter-label">
+                    <span>ANGLE</span>
+                    <span id="angleValue">0°</span>
+                </div>
+                <div class="meter-bar">
+                    <div class="meter-fill angle-fill" id="angleFill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="game.showInstructions()">HOW TO PLAY</button>
+            <button class="btn danger" onclick="game.reset()">NEW GAME</button>
+        </div>
+
+        <div class="game-over" id="gameOver">
+            <div class="game-over-title">GAME OVER</div>
+            <div class="game-over-score">
+                Final Score: <span id="finalScore">0</span><br>
+                Made: <span id="fieldGoalsMade">0</span> / <span id="fieldGoalsAttempted">10</span><br>
+                Accuracy: <span id="accuracy">0</span>%<br>
+                Best Streak: <span id="bestStreak">0</span>
+            </div>
+            <button class="btn" onclick="game.reset()">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <div class="modal visible" id="instructionsModal">
+        <div class="modal-content">
+            <div class="modal-title">HOW TO PLAY</div>
+            <p class="modal-text">Welcome to Field Goal Challenge! Flick the football through the goalposts to score!</p>
+            
+            <ul class="modal-list">
+                <li><strong>DRAG DOWN</strong> from the triangle to aim</li>
+                <li><strong>LONGER DRAGS</strong> = more power</li>
+                <li><strong>DRAG ANGLE</strong> determines direction</li>
+                <li>Ball must go <strong>THROUGH THE POSTS</strong> above the crossbar</li>
+                <li>You get <strong>10 KICKS</strong> per game</li>
+                <li>Field goals = <strong>+3 POINTS</strong></li>
+                <li>Build <strong>STREAKS</strong> for bonus points!</li>
+                <li><strong>3+ streak</strong> = +1 bonus per kick</li>
+                <li><strong>5+ streak</strong> = +2 bonus per kick</li>
+            </ul>
+
+            <p class="modal-text">Aim carefully and beat your high score!</p>
+            
+            <button class="btn" onclick="game.hideInstructions()">START KICKING</button>
+        </div>
+    </div>
+
+    <script>
+        const game = {
+            football: document.getElementById('football'),
+            field: document.getElementById('field'),
+            flickLine: document.getElementById('flickLine'),
+            meters: document.getElementById('meters'),
+            powerFill: document.getElementById('powerFill'),
+            angleFill: document.getElementById('angleFill'),
+            goalZone: document.getElementById('goalZone'),
+            gameOver: document.getElementById('gameOver'),
+            modal: document.getElementById('instructionsModal'),
+
+            // Game state
+            score: 0,
+            kicks: 10,
+            kicksUsed: 0,
+            fieldGoalsMade: 0,
+            currentStreak: 0,
+            bestStreak: 0,
+            highScore: localStorage.getItem('fieldGoalHighScore') || 0,
+            
+            // Physics
+            position: { x: 0, y: 0 },
+            velocity: { x: 0, y: 0 },
+            isDragging: false,
+            dragStart: { x: 0, y: 0 },
+            isMoving: false,
+            
+            // Constants
+            friction: 0.96,
+            minVelocity: 0.3,
+            maxPower: 25,
+            gravity: 0.3,
+
+            // Goal detection
+            goalPostLeft: 0,
+            goalPostRight: 0,
+            goalPostTop: 0,
+            crossbarY: 0,
+
+            init() {
+                this.updateScoreboard();
+                this.resetPosition();
+                this.setupEventListeners();
+                this.createYardLines();
+                this.calculateGoalDimensions();
+                this.gameLoop();
+            },
+
+            calculateGoalDimensions() {
+                const fieldRect = this.field.getBoundingClientRect();
+                const fieldHeight = this.field.offsetHeight;
+                
+                // Goal post dimensions (matching CSS)
+                const goalWidth = 160; // Distance between posts
+                const centerX = this.field.offsetWidth / 2;
+                
+                this.goalPostLeft = centerX - 70; // 20px from center - half width
+                this.goalPostRight = centerX + 70;
+                this.goalPostTop = fieldHeight * 0.05;
+                this.crossbarY = this.goalPostTop + 100; // Height of crossbar
+            },
+
+            createYardLines() {
+                const fieldHeight = this.field.offsetHeight;
+                
+                for (let i = 1; i < 8; i++) {
+                    const line = document.createElement('div');
+                    line.className = 'yard-line';
+                    line.style.top = `${(fieldHeight / 8) * i}px`;
+                    this.field.appendChild(line);
+                    
+                    if (i % 2 === 0) {
+                        const number = document.createElement('div');
+                        number.className = 'yard-number';
+                        number.textContent = i * 10;
+                        number.style.top = `${(fieldHeight / 8) * i - 20}px`;
+                        this.field.appendChild(number);
+                    }
+                }
+            },
+
+            setupEventListeners() {
+                this.football.addEventListener('mousedown', this.startDrag.bind(this));
+                this.football.addEventListener('touchstart', this.startDrag.bind(this));
+                
+                document.addEventListener('mousemove', this.drag.bind(this));
+                document.addEventListener('touchmove', this.drag.bind(this));
+                
+                document.addEventListener('mouseup', this.endDrag.bind(this));
+                document.addEventListener('touchend', this.endDrag.bind(this));
+
+                window.addEventListener('resize', () => this.calculateGoalDimensions());
+            },
+
+            startDrag(e) {
+                if (this.isMoving || this.kicks <= 0) return;
+                
+                e.preventDefault();
+                this.isDragging = true;
+                
+                const pos = this.getEventPosition(e);
+                this.dragStart = { x: pos.x, y: pos.y };
+                
+                this.meters.classList.add('visible');
+            },
+
+            drag(e) {
+                if (!this.isDragging) return;
+                
+                e.preventDefault();
+                const pos = this.getEventPosition(e);
+                
+                const dx = pos.x - this.dragStart.x;
+                const dy = pos.y - this.dragStart.y;
+                
+                // Only allow dragging downward for power
+                if (dy < 0) return;
+                
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const power = Math.min(distance / 5, this.maxPower);
+                const angle = Math.atan2(-dy, dx) * (180 / Math.PI);
+                
+                // Update power meter
+                const powerPercent = (power / this.maxPower) * 100;
+                this.powerFill.style.width = `${powerPercent}%`;
+                document.getElementById('powerValue').textContent = `${Math.round(powerPercent)}%`;
+                
+                // Update angle meter (center is 50%)
+                const angleNormalized = ((angle + 90) / 180) * 100;
+                this.angleFill.style.width = `${angleNormalized}%`;
+                document.getElementById('angleValue').textContent = `${Math.round(angle)}°`;
+                
+                // Show flick line
+                this.flickLine.style.left = `${this.position.x}px`;
+                this.flickLine.style.top = `${this.position.y}px`;
+                this.flickLine.style.height = `${distance}px`;
+                this.flickLine.style.transform = `rotate(${angle + 90}deg)`;
+                this.flickLine.classList.add('visible');
+            },
+
+            endDrag(e) {
+                if (!this.isDragging) return;
+                
+                e.preventDefault();
+                this.isDragging = false;
+                
+                const pos = this.getEventPosition(e);
+                const dx = (pos.x - this.dragStart.x) * 0.25;
+                const dy = (pos.y - this.dragStart.y) * 0.25;
+                
+                // Must drag downward to kick
+                if (dy < 1) {
+                    this.meters.classList.remove('visible');
+                    this.flickLine.classList.remove('visible');
+                    return;
+                }
+                
+                this.velocity = { x: dx, y: -dy }; // Negative dy to go upward
+                this.isMoving = true;
+                this.kicks -= 1;
+                this.kicksUsed += 1;
+                this.football.classList.add('moving', 'kicked');
+                
+                // Hide UI
+                this.meters.classList.remove('visible');
+                this.flickLine.classList.remove('visible');
+                this.powerFill.style.width = '0%';
+                this.angleFill.style.width = '50%';
+                
+                this.updateScoreboard();
+            },
+
+            getEventPosition(e) {
+                const rect = this.field.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            },
+
+            resetPosition() {
+                const fieldHeight = this.field.offsetHeight;
+                this.position = {
+                    x: this.field.offsetWidth / 2,
+                    y: fieldHeight * 0.85 // Near bottom
+                };
+                this.velocity = { x: 0, y: 0 };
+                this.updateFootballPosition();
+            },
+
+            updateFootballPosition() {
+                this.football.style.left = `${this.position.x}px`;
+                this.football.style.top = `${this.position.y}px`;
+            },
+
+            gameLoop() {
+                if (this.isMoving) {
+                    // Apply velocity
+                    this.position.x += this.velocity.x;
+                    this.position.y += this.velocity.y;
+                    
+                    // Apply gravity
+                    this.velocity.y += this.gravity;
+                    
+                    // Apply friction to horizontal movement
+                    this.velocity.x *= this.friction;
+                    
+                    // Check for field goal
+                    this.checkFieldGoal();
+                    
+                    // Check boundaries
+                    const fieldWidth = this.field.offsetWidth;
+                    const fieldHeight = this.field.offsetHeight;
+                    
+                    if (this.position.x < 0 || this.position.x > fieldWidth ||
+                        this.position.y < -50 || this.position.y > fieldHeight) {
+                        this.missedKick();
+                    }
+                    
+                    this.updateFootballPosition();
+                }
+                
+                requestAnimationFrame(() => this.gameLoop());
+            },
+
+            checkFieldGoal() {
+                // Check if ball is in goal zone
+                const inHorizontalRange = this.position.x > this.goalPostLeft && 
+                                         this.position.x < this.goalPostRight;
+                const inVerticalRange = this.position.y < this.crossbarY && 
+                                       this.position.y > this.goalPostTop;
+                
+                if (inHorizontalRange && inVerticalRange && this.velocity.y < 0) {
+                    // Highlight goal zone briefly
+                    this.goalZone.classList.add('highlight');
+                    setTimeout(() => this.goalZone.classList.remove('highlight'), 500);
+                    
+                    this.fieldGoal();
+                }
+            },
+
+            fieldGoal() {
+                if (!this.isMoving) return;
+                
+                this.isMoving = false;
+                this.velocity = { x: 0, y: 0 };
+                
+                this.fieldGoalsMade += 1;
+                this.currentStreak += 1;
+                
+                if (this.currentStreak > this.bestStreak) {
+                    this.bestStreak = this.currentStreak;
+                }
+                
+                // Base points
+                let points = 3;
+                
+                // Streak bonuses
+                if (this.currentStreak >= 5) {
+                    points += 2;
+                    this.showStreakBonus('🔥 ON FIRE! +2');
+                } else if (this.currentStreak >= 3) {
+                    points += 1;
+                    this.showStreakBonus('⚡ HOT STREAK! +1');
+                }
+                
+                this.score += points;
+                
+                this.celebrate(`⚡ GOOD! +${points}`);
+                this.updateScoreboard();
+                
+                setTimeout(() => {
+                    this.resetForNextKick();
+                }, 1500);
+                
+                this.football.classList.remove('moving', 'kicked');
+            },
+
+            missedKick() {
+                if (!this.isMoving) return;
+                
+                this.isMoving = false;
+                this.velocity = { x: 0, y: 0 };
+                
+                this.currentStreak = 0;
+                
+                this.celebrate('❌ MISSED!');
+                this.updateScoreboard();
+                
+                setTimeout(() => {
+                    this.resetForNextKick();
+                }, 1500);
+                
+                this.football.classList.remove('moving', 'kicked');
+            },
+
+            resetForNextKick() {
+                if (this.kicks <= 0) {
+                    this.endGame();
+                } else {
+                    this.resetPosition();
+                }
+            },
+
+            celebrate(text) {
+                const celebration = document.createElement('div');
+                celebration.className = 'celebration';
+                celebration.textContent = text;
+                celebration.style.left = `${this.position.x}px`;
+                celebration.style.top = `${this.position.y}px`;
+                this.field.appendChild(celebration);
+                
+                setTimeout(() => celebration.remove(), 1500);
+            },
+
+            showStreakBonus(text) {
+                const streak = document.createElement('div');
+                streak.className = 'streak-indicator';
+                streak.textContent = text;
+                this.field.appendChild(streak);
+                
+                setTimeout(() => streak.remove(), 1000);
+            },
+
+            endGame() {
+                if (this.score > this.highScore) {
+                    this.highScore = this.score;
+                    localStorage.setItem('fieldGoalHighScore', this.highScore);
+                }
+                
+                const accuracy = Math.round((this.fieldGoalsMade / this.kicksUsed) * 100) || 0;
+                
+                document.getElementById('finalScore').textContent = this.score;
+                document.getElementById('fieldGoalsMade').textContent = this.fieldGoalsMade;
+                document.getElementById('fieldGoalsAttempted').textContent = this.kicksUsed;
+                document.getElementById('accuracy').textContent = accuracy;
+                document.getElementById('bestStreak').textContent = this.bestStreak;
+                this.gameOver.classList.add('visible');
+                
+                this.updateScoreboard();
+            },
+
+            reset() {
+                this.score = 0;
+                this.kicks = 10;
+                this.kicksUsed = 0;
+                this.fieldGoalsMade = 0;
+                this.currentStreak = 0;
+                this.bestStreak = 0;
+                this.velocity = { x: 0, y: 0 };
+                this.isMoving = false;
+                
+                this.gameOver.classList.remove('visible');
+                this.football.classList.remove('moving', 'kicked');
+                
+                this.updateScoreboard();
+                this.resetPosition();
+            },
+
+            updateScoreboard() {
+                document.getElementById('score').textContent = this.score;
+                document.getElementById('kicks').textContent = this.kicks;
+                document.getElementById('streak').textContent = this.currentStreak;
+                document.getElementById('highScore').textContent = this.highScore;
+            },
+
+            showInstructions() {
+                this.modal.classList.add('visible');
+            },
+
+            hideInstructions() {
+                this.modal.classList.remove('visible');
+            }
+        };
+
+        // Initialize game when DOM is ready
+        window.addEventListener('DOMContentLoaded', () => {
+            game.init();
+        });
+    </script>
+</body>
+</html>
